@@ -27,12 +27,15 @@ Client WordPress sites (WP Engine) are a **fourth track**: deploy `neo-pulse-wp`
 flowchart TB
   subgraph local [Local branch path]
     Edit["Edit src/ + wordpress-plugins/"]
-    DevLocal["npm run dev:local"]
+    Dev["npm run dev"]
     Vite["localhost:8080"]
-    Proxy["Vite /api proxy"]
+    ProxyProd["Vite /api → neodigital.ca"]
+    Flag["PULSE_LOCAL_WP=1 + config + /api/auth/me probe"]
+    ProxyLocal["Vite /api → neopulse.local"]
     WPLocal["neopulse.local WP"]
-    Edit --> DevLocal --> Vite
-    Vite --> Proxy --> WPLocal
+    Edit --> Dev --> Vite
+    Vite --> ProxyProd
+    Dev --> Flag --> ProxyLocal --> WPLocal
     Sync["npm run sync:local-wp"]
     Edit --> Sync --> WPLocal
   end
@@ -62,7 +65,7 @@ flowchart TB
 
 ---
 
-## Path A — Local offline (default for feature work)
+## Path A — Local offline (opt-in WordPress stack)
 
 ### When to use
 
@@ -94,11 +97,16 @@ Adjust the `B:\Flowbie One` path if your clone lives elsewhere.
 
 ### Daily loop
 
+`npm run dev`, `dev:local`, `pulse:local`, and `start` are the same script (`scripts/start-pulse-local.cjs`). They proxy `/api` to **neodigital.ca** unless local WP is opted in.
+
 ```powershell
-npm run dev:local
+$env:PULSE_LOCAL_WP = "1"
+npm run dev
 ```
 
 Open **http://localhost:8080**. Do **not** use the WP Admin **NEO Pulse App** menu for the UI locally; it embeds `https://neopulse.local/neo-pulse/`, which has no built SPA. The dev UI is always Vite on port 8080.
+
+`scripts/start-local-docker.ps1` sets `PULSE_LOCAL_WP=1` then calls `start-pulse-local.ps1`, which **hard-resets git to origin/main**. Do not use it with uncommitted work. Details: [local-wp-staging-dev.md](local-wp-staging-dev.md).
 
 | You changed | Action | Reload |
 |-------------|--------|--------|
@@ -131,15 +139,17 @@ curl.exe -k -X POST "https://neopulse.local/api/auth/setup-admin" `
 
 ---
 
-## Path B — Live API dev (optional)
+## Path B — Live API dev (default)
 
 ```powershell
 npm run dev
 ```
 
-Vite proxies `/api` to **https://neodigital.ca**. Use when you only change React and need live production API data.
+Same as `dev:local` / `pulse:local` / `start`. Vite proxies `/api` to **https://neodigital.ca** when `PULSE_LOCAL_WP` is unset or the local `/api/auth/me` probe fails. Use this for React-only work against live data.
 
-Do **not** use this path to validate PHP or offline API changes.
+`npm run dev:remote` forces production even if `PULSE_LOCAL_WP` is set.
+
+Do **not** use this path to validate PHP or offline API changes. Use Path A.
 
 ---
 
@@ -233,7 +243,7 @@ Requires `wordpress-plugins/Customer List/SFTP Users_Clients List.csv` and `npm 
 ## End-to-end example (one feature)
 
 1. **Branch (optional):** `git checkout -b feature/my-change`
-2. **Local:** `npm run dev:local` → implement in `src/` and/or plugins → verify on `localhost:8080`
+2. **Local:** `npm run dev` (set `PULSE_LOCAL_WP=1` when the change is PHP/offline) → implement in `src/` and/or plugins → verify on `localhost:8080`
 3. **Commit:** `git add …` → `git commit` → `git push`
 4. **Production:** `npm run deploy:neodigital-app` → `npm run smoke:neo-pulse`
 5. **Clients (if plugin changed):** `npm run deploy:wp-staging` on 1stg first, then `deploy:wp-clients` when approved
@@ -248,8 +258,8 @@ Typical timing: local iteration seconds to minutes; production deploy minutes (b
 |--------|------|
 | `setup:local-wp` | A — one-time local stack |
 | `sync:local-wp` | A — plugins + secrets |
-| `dev:local` | A — Vite + `/api` → neopulse.local |
-| `dev` | B — Vite + `/api` → neodigital.ca |
+| `dev` / `dev:local` / `pulse:local` / `start` | B by default (`/api` → neodigital.ca); A when `PULSE_LOCAL_WP=1` and the local probe succeeds |
+| `dev:remote` | B — force `/api` → neodigital.ca |
 | `embed:neo-pulse-wp-secrets` | A, D — writes `neo-pulse-wp/.env` from repo `.env` |
 | `generate:local-app-secrets` | A — writes local `neo-pulse-app-secrets.php` |
 | `build:neodigital-app` | C — production SPA build |
@@ -278,8 +288,10 @@ Typical timing: local iteration seconds to minutes; production deploy minutes (b
 
 | Symptom | Likely path | Fix |
 |---------|-------------|-----|
-| Blank page / `127.0.0.1:3001` errors | A | Use `npm run dev:local`, not `dev` |
-| Login "Something went wrong" | A | Hard refresh; clear `neo-pulse_device_auth`; confirm `dev:local` |
+| Blank page / `127.0.0.1:3001` errors | A/B | Use `npm run dev` (port 8080). Confirm the start log API line. |
+| Login "Something went wrong" | A | Hard refresh; clear `neo-pulse_device_auth`; confirm start log says local WordPress |
+| Unexpected neodigital login | A | Set `PULSE_LOCAL_WP=1` and keep `scripts/local-wp-staging.config.json`; probe must not 404 |
+| Git working tree wiped | A | Avoid `start-pulse-local.ps1` / `start-local-docker.ps1` (they `git reset --hard origin/main`) |
 | WP Admin NEO Pulse App shows 404 | A | Expected; use `localhost:8080` |
 | HTTPS red in WP Staging Desktop | A | Fix hosts to `127.3.2.1 neopulse.local`; test in browser |
 | Plugins missing in container | A | `docker cp` block above |
@@ -294,7 +306,9 @@ More detail: [local-wp-staging-dev.md](local-wp-staging-dev.md), [deploy-neo-pul
 
 - [`scripts/setup-local-wp.ps1`](../scripts/setup-local-wp.ps1)
 - [`scripts/sync-local-wp-plugins.ps1`](../scripts/sync-local-wp-plugins.ps1)
-- [`scripts/dev-local.cjs`](../scripts/dev-local.cjs)
+- [`scripts/start-pulse-local.cjs`](../scripts/start-pulse-local.cjs)
+- [`scripts/resolve-dev-api-target.cjs`](../scripts/resolve-dev-api-target.cjs)
+- [`scripts/dev-local.cjs`](../scripts/dev-local.cjs) (unused by npm scripts)
 - [`scripts/generate-local-app-secrets.mjs`](../scripts/generate-local-app-secrets.mjs)
 - [`scripts/fix-wp-staging-hosts.ps1`](../scripts/fix-wp-staging-hosts.ps1)
 - [`wordpress-plugins/deploy-neo-pulse-app.js`](../wordpress-plugins/deploy-neo-pulse-app.js)

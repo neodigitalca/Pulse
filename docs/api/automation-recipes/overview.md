@@ -7,7 +7,7 @@ order: 0
 
 <!-- manual -->
 
-The automation recipe catalog ships as JSON files under `wordpress-plugins/neo-pulse-app/recipes/`. Each recipe is a WHEN/THEN SEO automation template that installs as a team automation project in **Pulse Forge**.
+The automation recipe catalog ships as JSON files under `wordpress-plugins/neo-pulse-app/recipes/`. Each recipe is a WHEN/THEN SEO automation template that installs as a team automation project in **Pulse Forge** ([overview](../pulse-forge/overview), [workflows](../pulse-forge/workflows)).
 
 ## Routes
 
@@ -59,7 +59,7 @@ Calendar editorial recipes (`monthly-post-creator`, `monthly-3-posts-editorial`)
 
 ## UI
 
-**Teams → Pulse Forge** lists the recipe library, installed automations, and the **Automation Planner** (WHEN/THEN visual editor plus JSON tab). Tasks keeps manual projects and My Tasks only.
+**Teams → Task Builder** (`#pulse-forge`) lists the recipe library (sidebar **Agents**), **My Forge**, and **Workflows**. The planner is `#pulse-forge/recipes/{keyword}` (WHEN/THEN visual editor plus JSON tab). Tasks keeps manual projects and My Tasks only.
 
 ## Recipe JSON shape
 
