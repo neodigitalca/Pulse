@@ -22,4 +22,4 @@ Namespaces such as `gsc`, `ga`, `gmb`, `dataforseo`, and `semrush` read keys fro
 
 ## WordPress link
 
-Properties saved here are the same sites used by [WordPress overview](../wordpress/overview) actions. Test connection after adding or updating a property.
+Properties saved here are the same sites used by [WordPress overview](../wordpress/overview) actions. Test connection after adding or updating a property. The Dashboard UI edits a site in the [property profile modal](../../property-profile.md).
