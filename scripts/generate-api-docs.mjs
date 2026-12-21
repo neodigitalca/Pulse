@@ -66,6 +66,7 @@ const SECTION_OVERVIEWS = [
   { sectionId: "auth", slug: "auth/overview", title: "Overview", order: 5 },
   { sectionId: "teams", slug: "teams/overview", title: "Overview", order: 5 },
   { sectionId: "wordpress", slug: "wordpress/overview", title: "Overview", order: 5 },
+  { sectionId: "wordpress", slug: "wordpress/super-migrate", title: "Super Import", order: 6 },
   { sectionId: "integrations", slug: "integrations/overview", title: "Overview", order: 5 },
 ];
 

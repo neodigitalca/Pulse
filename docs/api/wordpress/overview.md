@@ -23,4 +23,8 @@ The **wordpress** namespace talks to WordPress sites configured in NEO Pulse Int
 
 Routes are **open** on the server: NEO Pulse holds WordPress credentials; your client sends JSON action payloads, not WP application passwords directly.
 
-See [Integrations overview](../integrations/overview) for how properties are stored.
+## Super Import (on the WP site)
+
+Third-party plugin import (ACF, Rank Math, HFCM/WPCode, Autoptimize, Elementor) runs **inside neo-pulse-wp**, not through this Pulse namespace. WP Admin → **NEO Pulse WP → Super Import**. REST: `/wp-json/neo-pulse/v1/super-migrate/*` (`manage_options`).
+
+See [Super Import](super-migrate) and [Integrations overview](../integrations/overview) for how properties are stored.
