@@ -54,7 +54,7 @@ The API is organized by prefix: `auth`, `teams`, `wordpress`, `gsc`, `dataforseo
 
 - [Authentication](../auth/overview) — login, session, bootstrap
 - [Teams](../teams/overview) — agencies, invites, RBAC
-- [WordPress](../wordpress/overview) — site inventory and publishing
+- [WordPress](../wordpress/overview) — site inventory and publishing; [Super Import](../wordpress/super-migrate) lives on the WP plugin REST namespace, not `/api/wordpress`
 - [Integrations](../integrations/overview) — manager cloud settings and properties
 - [Pulse Forge](../pulse-forge/overview): recipes, task automations, workflows
 - [Local Dominator](../local-dominator/overview): Research grid export stub and CLI

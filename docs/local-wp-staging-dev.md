@@ -196,6 +196,10 @@ Check hosts file has:
 
 Re-run `npm run setup:local-wp` or `scripts/fix-wp-staging-hosts.ps1` as Administrator.
 
+### Super Import (client plugin)
+
+On a local WP site with **NEO Pulse WP** active: WP Admin → **NEO Pulse WP → Super Import**. That UI talks to `/wp-json/neo-pulse/v1/super-migrate/*` on neopulse.local, not Vite `/api`. See [Super Import](api/wordpress/super-migrate.md).
+
 ### Plugin folder exists but is not a junction
 
 Remove the copied folder under `wp-content/plugins/neo-pulse-wp` (or `-app`), then:
@@ -231,6 +235,7 @@ Expected for `neopulse.local`. Accept once in the browser or use `-k` with curl.
 - [deploy-local-branching-pathway.md](deploy-local-branching-pathway.md)
 - [deploy-neo-pulse.md](deploy-neo-pulse.md)
 - [Local Dominator overview](api/local-dominator/overview.md)
+- [Super Import (neo-pulse-wp)](api/wordpress/super-migrate.md)
 - [`scripts/start-pulse-local.cjs`](../scripts/start-pulse-local.cjs)
 - [`scripts/resolve-dev-api-target.cjs`](../scripts/resolve-dev-api-target.cjs)
 - [`scripts/resolve-pulse-dev-api.cjs`](../scripts/resolve-pulse-dev-api.cjs)

@@ -1968,6 +1968,11 @@
           "order": 5
         },
         {
+          "slug": "wordpress/super-migrate",
+          "title": "Super Import",
+          "order": 6
+        },
+        {
           "slug": "wordpress/bulk-update-overview-seo",
           "title": "Bulk Update Overview Seo",
           "method": "GET",
