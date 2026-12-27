@@ -48,6 +48,8 @@ async function getJson(path) {
   try {
     data = await response.json();
   } catch (error) {
+    const local = localCatalog(path);
+    if (local) return local;
     throw new Error("Request failed");
   }
   if (!response.ok) {
