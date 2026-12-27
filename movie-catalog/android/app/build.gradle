@@ -22,3 +22,38 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+def catalogRoot = file("../..")
+def npmCmd = System.getProperty("os.name").toLowerCase().contains("windows") ? "npm.cmd" : "npm"
+
+tasks.register("buildCatalogWeb", Exec) {
+    workingDir catalogRoot
+    commandLine npmCmd, "run", "build"
+}
+
+tasks.register("copyCatalogAssets", Copy) {
+    dependsOn "buildCatalogWeb"
+    doFirst {
+        delete "src/main/assets/www"
+    }
+    from new File(catalogRoot, "dist")
+    into "src/main/assets/www"
+}
+
+tasks.named("preBuild").configure {
+    dependsOn "copyCatalogAssets"
+}
+
+tasks.register("checkCatalogAssets") {
+    dependsOn "copyCatalogAssets"
+    doLast {
+        def indexFile = file("src/main/assets/www/index.html")
+        if (!indexFile.exists()) {
+            throw new GradleException("Catalog UI assets are missing from the Android build.")
+        }
+    }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn "checkCatalogAssets"
+}

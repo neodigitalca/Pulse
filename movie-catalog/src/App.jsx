@@ -36,18 +36,24 @@ function localCatalog(path) {
 }
 
 async function getJson(path) {
+  let response;
   try {
-    const response = await fetch(path);
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.error || "Request failed");
-    }
-    return data;
+    response = await fetch(path);
   } catch (error) {
     const local = localCatalog(path);
     if (local) return local;
     throw error;
   }
+  let data;
+  try {
+    data = await response.json();
+  } catch (error) {
+    throw new Error("Request failed");
+  }
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed");
+  }
+  return data;
 }
 
 function Poster({ path, title }) {
@@ -86,6 +92,37 @@ export default function App() {
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+
+  function catalogState(next) {
+    return {
+      list: next.list ?? list,
+      submitted: next.submitted ?? submitted,
+      selectedId: next.selectedId === undefined ? selectedId : next.selectedId,
+    };
+  }
+
+  function pushCatalogState(next) {
+    const state = catalogState(next);
+    window.history.pushState(state, "");
+    setList(state.list);
+    setSubmitted(state.submitted);
+    setQuery(state.submitted);
+    setSelectedId(state.selectedId);
+  }
+
+  useEffect(() => {
+    const initial = { list: "popular", submitted: "", selectedId: null };
+    window.history.replaceState(initial, "");
+    function onPopState(event) {
+      const state = event.state || initial;
+      setList(state.list || "popular");
+      setSubmitted(state.submitted || "");
+      setQuery(state.submitted || "");
+      setSelectedId(state.selectedId || null);
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -132,7 +169,7 @@ export default function App() {
       } catch (err) {
         if (!cancelled) {
           setError(err.message);
-          setSelectedId(null);
+          window.history.back();
         }
       }
     }
@@ -158,8 +195,7 @@ export default function App() {
           className="search"
           onSubmit={(event) => {
             event.preventDefault();
-            setSelectedId(null);
-            setSubmitted(query.trim());
+            pushCatalogState({ submitted: query.trim(), selectedId: null });
           }}
         >
           <input
@@ -183,10 +219,7 @@ export default function App() {
             type="button"
             className={!submitted && list === item.id ? "active" : ""}
             onClick={() => {
-              setSubmitted("");
-              setQuery("");
-              setSelectedId(null);
-              setList(item.id);
+              pushCatalogState({ list: item.id, submitted: "", selectedId: null });
             }}
           >
             {item.label}
@@ -198,7 +231,7 @@ export default function App() {
 
       {selectedId && detail ? (
         <section className="detail">
-          <button className="back" type="button" onClick={() => setSelectedId(null)}>
+          <button className="back" type="button" onClick={() => window.history.back()}>
             Back to catalog
           </button>
           <div className="detail-grid">
@@ -235,7 +268,11 @@ export default function App() {
           {!loading && !error && movies.length === 0 ? <p>No titles found.</p> : null}
           <div className="grid">
             {movies.map((movie) => (
-              <MovieCard key={movie.id} movie={movie} onOpen={setSelectedId} />
+              <MovieCard
+                key={movie.id}
+                movie={movie}
+                onOpen={(id) => pushCatalogState({ selectedId: id })}
+              />
             ))}
           </div>
         </section>
