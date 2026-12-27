@@ -167,7 +167,12 @@ async function handleApi(req, res, url) {
     const data = await tmdbGet(`/movie/${id}`, {
       append_to_response: "credits",
     });
-    const videos = await tmdbGet(`/movie/${id}/videos`, {}, { language: false });
+    let videos = { results: [] };
+    try {
+      videos = await tmdbGet(`/movie/${id}/videos`, {}, { language: false });
+    } catch {
+      videos = { results: [] };
+    }
     sendJson(res, 200, {
       source: "tmdb",
       movie: {
