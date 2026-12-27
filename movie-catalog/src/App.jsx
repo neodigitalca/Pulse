@@ -1,0 +1,217 @@
+import { useEffect, useMemo, useState } from "react";
+
+const LISTS = [
+  { id: "popular", label: "Popular" },
+  { id: "top_rated", label: "Top rated" },
+  { id: "now_playing", label: "Now playing" },
+];
+
+function posterUrl(path) {
+  return path ? `https://image.tmdb.org/t/p/w342${path}` : "";
+}
+
+function yearOf(date) {
+  return date ? date.slice(0, 4) : "";
+}
+
+function ratingOf(value) {
+  return Number(value || 0).toFixed(1);
+}
+
+async function getJson(path) {
+  const response = await fetch(path);
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed");
+  }
+  return data;
+}
+
+function Poster({ path, title }) {
+  const [failed, setFailed] = useState(false);
+  if (!path || failed) {
+    return <div className="poster-fallback">{title}</div>;
+  }
+  return (
+    <img
+      src={posterUrl(path)}
+      alt=""
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+function MovieCard({ movie, onOpen }) {
+  return (
+    <button className="card" type="button" onClick={() => onOpen(movie.id)}>
+      <Poster path={movie.poster_path} title={movie.title} />
+      <span className="card-title">{movie.title}</span>
+      <span className="card-meta">
+        {yearOf(movie.release_date)} · {ratingOf(movie.vote_average)}
+      </span>
+    </button>
+  );
+}
+
+export default function App() {
+  const [list, setList] = useState("popular");
+  const [query, setQuery] = useState("");
+  const [submitted, setSubmitted] = useState("");
+  const [movies, setMovies] = useState([]);
+  const [source, setSource] = useState("sample");
+  const [selectedId, setSelectedId] = useState(null);
+  const [detail, setDetail] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      setError("");
+      try {
+        const path = submitted
+          ? `/api/search?q=${encodeURIComponent(submitted)}`
+          : `/api/catalog?list=${encodeURIComponent(list)}`;
+        const data = await getJson(path);
+        if (!cancelled) {
+          setMovies(data.results || []);
+          setSource(data.source || "sample");
+        }
+      } catch (err) {
+        if (!cancelled) setError(err.message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [list, submitted]);
+
+  useEffect(() => {
+    if (!selectedId) {
+      setDetail(null);
+      return;
+    }
+    let cancelled = false;
+    async function loadDetail() {
+      setError("");
+      try {
+        const data = await getJson(`/api/movie/${selectedId}`);
+        if (!cancelled) setDetail(data.movie);
+      } catch (err) {
+        if (!cancelled) setError(err.message);
+      }
+    }
+    loadDetail();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId]);
+
+  const heading = useMemo(() => {
+    if (submitted) return `Results for "${submitted}"`;
+    return LISTS.find((item) => item.id === list)?.label || "Movies";
+  }, [list, submitted]);
+
+  return (
+    <div className="page">
+      <header className="top">
+        <div>
+          <p className="eyebrow">Browse only</p>
+          <h1>Movie Catalog</h1>
+        </div>
+        <form
+          className="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSelectedId(null);
+            setSubmitted(query.trim());
+          }}
+        >
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search titles"
+            aria-label="Search titles"
+          />
+          <button type="submit">Search</button>
+        </form>
+      </header>
+
+      {source === "sample" ? (
+        <p className="banner">Showing sample titles until a TMDB key is added.</p>
+      ) : null}
+
+      <nav className="lists">
+        {LISTS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={!submitted && list === item.id ? "active" : ""}
+            onClick={() => {
+              setSubmitted("");
+              setQuery("");
+              setSelectedId(null);
+              setList(item.id);
+            }}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+
+      {error ? <p className="error">{error}</p> : null}
+
+      {selectedId && detail ? (
+        <section className="detail">
+          <button className="back" type="button" onClick={() => setSelectedId(null)}>
+            Back to catalog
+          </button>
+          <div className="detail-grid">
+            <Poster path={detail.poster_path} title={detail.title} />
+            <div>
+              <h2>{detail.title}</h2>
+              <p className="detail-meta">
+                {yearOf(detail.release_date)}
+                {detail.runtime ? ` · ${detail.runtime} min` : ""}
+                {` · ${ratingOf(detail.vote_average)}`}
+              </p>
+              {detail.genres?.length ? <p>{detail.genres.join(", ")}</p> : null}
+              <p className="overview">{detail.overview}</p>
+              {detail.cast?.length ? <p>Cast: {detail.cast.join(", ")}</p> : null}
+              {detail.trailer_youtube_key ? (
+                <p>
+                  <a
+                    href={`https://www.youtube.com/watch?v=${encodeURIComponent(detail.trailer_youtube_key)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Official trailer
+                  </a>
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section>
+          <h2>{heading}</h2>
+          {loading ? <p>Loading titles…</p> : null}
+          {!loading && movies.length === 0 ? <p>No titles found.</p> : null}
+          <div className="grid">
+            {movies.map((movie) => (
+              <MovieCard key={movie.id} movie={movie} onOpen={setSelectedId} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <footer>
+        This product uses the TMDB API but is not endorsed or certified by TMDB.
+      </footer>
+    </div>
+  );
+}
