@@ -10,6 +10,11 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+movie-catalog/android/local.properties
+movie-catalog/android/.gradle
+movie-catalog/android/app/build
+movie-catalog/android/app/src/main/assets/www
+movie-catalog/android/build
 android/local.properties
 *.local
 .env

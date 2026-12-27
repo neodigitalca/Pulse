@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { sampleList, sampleMovie, sampleSearch } from "../sample-catalog.js";
 
 const LISTS = [
   { id: "popular", label: "Popular" },
@@ -18,13 +19,35 @@ function ratingOf(value) {
   return Number(value || 0).toFixed(1);
 }
 
-async function getJson(path) {
-  const response = await fetch(path);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || "Request failed");
+function localCatalog(path) {
+  if (path.startsWith("/api/catalog?")) {
+    const list = new URL(path, "http://catalog.local").searchParams.get("list") || "popular";
+    return { source: "sample", results: sampleList(list) };
   }
-  return data;
+  if (path.startsWith("/api/search?")) {
+    const query = new URL(path, "http://catalog.local").searchParams.get("q") || "";
+    return { source: "sample", results: sampleSearch(query) };
+  }
+  if (path.startsWith("/api/movie/")) {
+    const movie = sampleMovie(Number(path.slice("/api/movie/".length)));
+    return movie ? { source: "sample", movie } : null;
+  }
+  return null;
+}
+
+async function getJson(path) {
+  try {
+    const response = await fetch(path);
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed");
+    }
+    return data;
+  } catch (error) {
+    const local = localCatalog(path);
+    if (local) return local;
+    throw error;
+  }
 }
 
 function Poster({ path, title }) {
