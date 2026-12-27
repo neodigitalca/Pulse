@@ -12,6 +12,6 @@ npm run dev
 
 Open `http://127.0.0.1:5174`.
 
-Without `TMDB_API_KEY`, the app shows a small sample catalog. With the key set on the server, it loads live TMDB lists, search, and details.
+Without `TMDB_API_KEY`, the app shows a small sample catalog. Set `TMDB_API_KEY` on the server to a TMDB v3 API key or API Read Access Token to load live lists, search, and details. `PORT` sets the API port and defaults to `8788`.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.

@@ -58,7 +58,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [movies, setMovies] = useState([]);
-  const [source, setSource] = useState("sample");
+  const [source, setSource] = useState("");
   const [selectedId, setSelectedId] = useState(null);
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState("");
@@ -69,6 +69,7 @@ export default function App() {
     async function load() {
       setLoading(true);
       setError("");
+      setMovies([]);
       try {
         const path = submitted
           ? `/api/search?q=${encodeURIComponent(submitted)}`
@@ -76,10 +77,13 @@ export default function App() {
         const data = await getJson(path);
         if (!cancelled) {
           setMovies(data.results || []);
-          setSource(data.source || "sample");
+          setSource(data.source || "");
         }
       } catch (err) {
-        if (!cancelled) setError(err.message);
+        if (!cancelled) {
+          setMovies([]);
+          setError(err.message);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -98,11 +102,15 @@ export default function App() {
     let cancelled = false;
     async function loadDetail() {
       setError("");
+      setDetail(null);
       try {
         const data = await getJson(`/api/movie/${selectedId}`);
         if (!cancelled) setDetail(data.movie);
       } catch (err) {
-        if (!cancelled) setError(err.message);
+        if (!cancelled) {
+          setError(err.message);
+          setSelectedId(null);
+        }
       }
     }
     loadDetail();
@@ -200,7 +208,8 @@ export default function App() {
         <section>
           <h2>{heading}</h2>
           {loading ? <p>Loading titles…</p> : null}
-          {!loading && movies.length === 0 ? <p>No titles found.</p> : null}
+          {selectedId && !detail ? <p>Loading details…</p> : null}
+          {!loading && !error && movies.length === 0 ? <p>No titles found.</p> : null}
           <div className="grid">
             {movies.map((movie) => (
               <MovieCard key={movie.id} movie={movie} onOpen={setSelectedId} />

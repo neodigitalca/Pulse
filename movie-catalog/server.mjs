@@ -52,19 +52,28 @@ function parseId(value) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-async function tmdbGet(path, params) {
+function tmdbUsesBearer(credential) {
+  return credential.startsWith("eyJ") || credential.includes(".");
+}
+
+async function tmdbGet(path, params, options = {}) {
+  const credential = tmdbKey();
   const url = new URL(TMDB_BASE + path);
-  url.searchParams.set("language", "en-US");
+  if (options.language !== false) {
+    url.searchParams.set("language", "en-US");
+  }
   url.searchParams.set("include_adult", "false");
+  if (!tmdbUsesBearer(credential)) {
+    url.searchParams.set("api_key", credential);
+  }
   for (const [key, value] of Object.entries(params || {})) {
     url.searchParams.set(key, String(value));
   }
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${tmdbKey()}`,
-      Accept: "application/json",
-    },
-  });
+  const headers = { Accept: "application/json" };
+  if (tmdbUsesBearer(credential)) {
+    headers.Authorization = `Bearer ${credential}`;
+  }
+  const response = await fetch(url, { headers });
   if (!response.ok) {
     const error = new Error("TMDB request failed");
     error.status = response.status;
@@ -156,8 +165,9 @@ async function handleApi(req, res, url) {
       return;
     }
     const data = await tmdbGet(`/movie/${id}`, {
-      append_to_response: "credits,videos",
+      append_to_response: "credits",
     });
+    const videos = await tmdbGet(`/movie/${id}/videos`, {}, { language: false });
     sendJson(res, 200, {
       source: "tmdb",
       movie: {
@@ -171,7 +181,7 @@ async function handleApi(req, res, url) {
         runtime: data.runtime || 0,
         genres: (data.genres || []).map((genre) => genre.name),
         cast: (data.credits?.cast || []).slice(0, 8).map((person) => person.name),
-        trailer_youtube_key: trailerKey(data.videos),
+        trailer_youtube_key: trailerKey(videos),
       },
     });
     return;
@@ -230,7 +240,8 @@ server.listen(PORT, "127.0.0.1", () => {
 });
 
 if (DEV) {
-  const vite = spawn("npx", ["vite", "--host", "127.0.0.1", "--port", "5174"], {
+  const viteBin = join(ROOT, "node_modules", "vite", "bin", "vite.js");
+  const vite = spawn(process.execPath, [viteBin, "--host", "127.0.0.1", "--port", "5174"], {
     cwd: ROOT,
     stdio: "inherit",
     env: process.env,
