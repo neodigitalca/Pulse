@@ -58,12 +58,15 @@ const SECTION_LABELS = {
   bulk: "Bulk",
   wikipedia: "Wikipedia",
   "entity-maps-image": "Entity Maps",
+  "pulse-forge": "Pulse Forge",
+  "local-dominator": "Local Dominator",
 };
 
 const SECTION_OVERVIEWS = [
   { sectionId: "auth", slug: "auth/overview", title: "Overview", order: 5 },
   { sectionId: "teams", slug: "teams/overview", title: "Overview", order: 5 },
   { sectionId: "wordpress", slug: "wordpress/overview", title: "Overview", order: 5 },
+  { sectionId: "wordpress", slug: "wordpress/super-migrate", title: "Super Import", order: 6 },
   { sectionId: "integrations", slug: "integrations/overview", title: "Overview", order: 5 },
 ];
 
@@ -730,6 +733,37 @@ function buildManifest() {
         { slug: "god-mode/tools", title: "Tools reference", order: 20 },
         { slug: "god-mode/body-ops", title: "Body operations", order: 30 },
         { slug: "god-mode/endpoints", title: "Endpoints", order: 40 },
+      ],
+    },
+    {
+      id: "pulse-forge",
+      label: "Pulse Forge",
+      items: [
+        { slug: "pulse-forge/overview", title: "Overview", order: 0 },
+        { slug: "pulse-forge/workflows", title: "Workflows", order: 10 },
+      ],
+    },
+    {
+      id: "local-dominator",
+      label: "Local Dominator",
+      items: [
+        { slug: "local-dominator/overview", title: "Overview", order: 0 },
+      ],
+    },
+    {
+      id: "agent-runs",
+      label: "Agent runs",
+      items: [
+        { slug: "agent-runs/overview", title: "Overview", order: 0 },
+        { slug: "agent-runs/recipes", title: "Recipes", order: 10 },
+        { slug: "agent-runs/task-manager-execute", title: "Task Manager execute", order: 20 },
+      ],
+    },
+    {
+      id: "automation-recipes",
+      label: "Automation recipes",
+      items: [
+        { slug: "automation-recipes/overview", title: "Overview", order: 0 },
       ],
     },
   ];
