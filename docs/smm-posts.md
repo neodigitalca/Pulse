@@ -25,7 +25,12 @@ Row count sync: `src/lib/social/sync-content-calendar-rows.ts`.
 | `content-calendar` | SMM Posts | `#content-calendar` |
 | `social-creator` | Creator | `#social-creator` |
 
-Pulse Assist playbooks and `src/lib/pulse-assist/app-module-catalog.json` may still say **Social → Calendar**. The chrome label is **SMM Posts**.
+Pulse Assist module `content-calendar` already uses label **SMM Posts** and `menuPath` **Social → SMM Posts**. The leftover is the playbook `content-calendar/overview` step in both catalogs:
+
+- `src/lib/pulse-assist/app-module-catalog.json`
+- `wordpress-plugins/neo-pulse-app/includes/pulse-assist/app-module-catalog.json`
+
+That step still says `Open [Social → Calendar](pulse:nav/content-calendar).` Aliases still include `calendar`. Chrome and tests use **SMM Posts**.
 
 ## Tests
 

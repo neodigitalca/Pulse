@@ -57,6 +57,7 @@ The API is organized by prefix: `auth`, `teams`, `wordpress`, `gsc`, `dataforseo
 - [WordPress](../wordpress/overview) — site inventory and publishing; [Super Import](../wordpress/super-migrate) lives on the WP plugin REST namespace, not `/api/wordpress`
 - [Integrations](../integrations/overview) — manager cloud settings and properties
 - [Pulse Forge](../pulse-forge/overview): recipes, task automations, workflows
+- [Agent runs](../agent-runs/overview): job API; product chrome is [Running Agents](../../running-agents.md)
 - [Local Dominator](../local-dominator/overview): Research grid export stub and CLI
 
 Use the sidebar to browse every endpoint by topic.

@@ -7,18 +7,19 @@ order: 0
 
 <!-- manual -->
 
-Running Agents persists automation jobs as team-scoped **AgentRun** records. Dispatch from **Pulse Assist Build** or **Task Manager → Execute with agent**. The **Agents** tab in the right sidebar lists active runs and polls until each job reaches a terminal status.
+Running Agents persists automation jobs as team-scoped **AgentRun** records. Product chrome (shared Pulse Assist right sidebar, folders, Clear all): [Running Agents](../../running-agents.md).
+
+Typed `source`: `pulse_assist` | `task_manager` | `workflow` (`AgentRunSource` in `src/lib/agent-runs-types.ts`).
 
 ## Dispatch paths
 
 | Source | `source` field | Trigger |
 | --- | --- | --- |
 | Pulse Assist Build | `pulse_assist` | Build card **Run automation** (`type: automation_dispatch`) |
-| Task Manager | `task_manager` | Task detail **Execute with agent** (requires `executionKind` + `executionPayload.targetUrl`) |
+| Task Manager | `task_manager` | Task detail **Execute with agent** (see [Task Manager execute](task-manager-execute.md)) |
+| Pulse Forge workflow | `workflow` | `action_agent` nodes (`src/lib/workflow/workflow-runner.ts`) |
 
-Both paths call `POST /api/agent-runs` and share the same client executor.
-
-Long OpenRouter work runs in the **browser** (client executor) for legacy client-mode runs. **Post creator** task executions use **server mode**: WordPress cron worker (`neo_pulse_app_agent_run_worker`) processes one bounded tick every 2 minutes without an open browser tab.
+All three call `POST /api/agent-runs`. Client-mode harnesses (GSC reporting, content optimizer bulk, Local Dominator) run in the **browser**. **Post creator** uses **server mode**: WordPress cron worker (`neo_pulse_app_agent_run_worker`) ticks every 2 minutes without an open browser tab.
 
 ## Server execution (post creator)
 
@@ -37,10 +38,20 @@ Client-mode runs (GSC reporting, content optimizer bulk) still use the browser e
 
 ## Agents panel UI
 
-- Shows **active runs only** (`queued`, `running`).
-- Expanded drawer mirrors the workspace **Details** drawer: live step message, current post, progress bar, generated file downloads, completed URL artifacts.
-- **Clear history** removes terminal runs (`done`, `failed`, `cancelled`) for the team.
-- After a page refresh, active runs **resume from the last checkpoint** instead of restarting. The drawer hydrates position, progress bar, and step text from persisted `result.checkpoint`.
+Shared right sidebar with Pulse Assist (`PulseAssistSidebarShell`, panel `agents`). Launchers: **Agents** and **Assist**. See [Running Agents](../../running-agents.md).
+
+The list is **not** active-only. `AgentRunsPanel` shows:
+
+- `queued` / `running`
+- interrupted `failed` / `cancelled` (`isAgentRunInterrupted`)
+- other `failed`
+- `done` updated in the last 30 minutes
+
+Rows group by WordPress client, then bucket (Pages, Posts, SAP, All, Reporting, Research, Editorial, Meta, Other).
+
+- Expanded drawer: live step message, current post, progress bar, hosted files, completed URL artifacts.
+- **Clear all** cancels non-terminal runs, then `POST /api/agent-runs/clear` (terminal rows only).
+- After a page refresh, active runs **resume from the last checkpoint**. The drawer hydrates position, progress bar, and step text from persisted `result.checkpoint`.
 
 ## Refresh and resume
 
@@ -109,5 +120,7 @@ PHP merges incoming `result` and nested `checkpoint` with existing JSON on each 
 
 ## Related
 
-- [Recipes](agent-runs/recipes.md)
-- [Task Manager execute](agent-runs/task-manager-execute.md)
+- [Running Agents UI](../../running-agents.md)
+- [Recipes](recipes.md)
+- [Task Manager execute](task-manager-execute.md)
+- [Pulse Forge workflows](../pulse-forge/workflows.md)

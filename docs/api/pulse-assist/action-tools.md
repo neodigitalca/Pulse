@@ -156,3 +156,5 @@ If the project is created but the task write fails, Build returns an error card 
 
 - `POST /api/pulse-assist/stream` — Ask/Plan (NDJSON) and Build (NDJSON)
 - `POST /api/pulse-assist` — Build sync (used by Build harness)
+
+Build cards with `type: automation_dispatch` create AgentRuns (`source: pulse_assist`) and can link **Open Running Agents**. Product chrome: [Running Agents](../../running-agents.md). API: [Agent runs overview](../agent-runs/overview.md).

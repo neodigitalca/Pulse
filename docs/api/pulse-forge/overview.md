@@ -89,4 +89,5 @@ PHP registry runners (unknown kind → `Unknown execution kind.`):
 - [Workflows API](workflows)
 - [Local Dominator export](../local-dominator/overview)
 - [Agent run recipes](../agent-runs/recipes)
+- [Running Agents UI](../../running-agents.md)
 - [Pulse Assist action tools](../pulse-assist/action-tools)

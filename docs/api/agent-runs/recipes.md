@@ -23,4 +23,4 @@ Task executions with `executionKind: content_optimizer` dispatch `content_optimi
 
 Meta-only task runs (`content_optimizer_meta`) may complete on the server during preflight; the agent run is marked done without a client harness.
 
-Local Dominator: [export overview](../local-dominator/overview). Pulse Forge: [overview](../pulse-forge/overview).
+Local Dominator: [export overview](../local-dominator/overview). Pulse Forge: [overview](../pulse-forge/overview). Product chrome: [Running Agents](../../running-agents.md).

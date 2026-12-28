@@ -58,3 +58,5 @@ Hourly WP cron: `neo_pulse_app_workflow_trigger_evaluate` (`class-workflow-trigg
 | --- | --- |
 | Types / client / runner | `src/lib/workflow/` |
 | PHP store and routes | `wordpress-plugins/neo-pulse-app/includes/workflows/` |
+
+Agent runs created from `action_agent` nodes appear in [Running Agents](../../running-agents.md) with `source: workflow`.
